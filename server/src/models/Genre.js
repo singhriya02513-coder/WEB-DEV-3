@@ -1,0 +1,12 @@
+import mongoose from 'mongoose'
+
+const genreSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, unique: true, trim: true },
+    slug: { type: String, required: true, unique: true, trim: true },
+    tmdbId: { type: Number },
+  },
+  { timestamps: true },
+)
+
+export default mongoose.model('Genre', genreSchema)
