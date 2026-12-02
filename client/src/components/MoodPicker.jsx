@@ -13,7 +13,7 @@ const MOODS = [
 
 export default function MoodPicker({ selected, onSelect }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2.5">
       {MOODS.map((mood) => {
         const active = selected === mood.id
         return (
@@ -22,13 +22,20 @@ export default function MoodPicker({ selected, onSelect }) {
             type="button"
             onClick={() => onSelect?.(mood.id)}
             title={mood.hint}
-            className={`rounded-full border px-4 py-2 text-sm transition-colors ${
+            className={`group inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-all ${
               active
-                ? 'border-cine-red bg-cine-red text-white'
-                : 'border-white/10 bg-cine-card text-cine-muted hover:border-cine-red/50 hover:text-cine-text'
+                ? 'border-cine-red bg-cine-red font-semibold text-white shadow-md shadow-cine-red/25'
+                : 'border-white/10 bg-cine-elevated/60 text-cine-muted hover:border-cine-red/50 hover:bg-cine-elevated hover:text-cine-text'
             }`}
           >
-            {mood.label}
+            <span>{mood.label}</span>
+            <span
+              className={`hidden text-[11px] sm:inline ${
+                active ? 'text-white/80' : 'text-white/35 group-hover:text-cine-muted'
+              }`}
+            >
+              · {mood.hint}
+            </span>
           </button>
         )
       })}

@@ -1,0 +1,130 @@
+name: Cinematic CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  client:
+    name: Client (Lint & Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install client dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Build production bundle
+        run: npm run build
+        env:
+          VITE_API_URL: http://localhost:5000/api
+
+      - name: Upload client build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-dist
+          path: client/dist
+          retention-days: 7
+
+  server:
+    name: Server (Syntax, Tests, Seed & Smoke)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.adminCommand(\"ping\")'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      PORT: 5000
+      MONGODB_URI: mongodb://127.0.0.1:27017/cinematic
+      JWT_SECRET: ci-pipeline-secret-key-change-in-prod
+      CLIENT_ORIGIN: http://localhost:5173
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install server dependencies
+        run: npm ci
+
+      - name: Run server syntax check
+        run: npm run check
+
+      - name: Run server unit & API tests
+        run: npm test
+
+      - name: Seed MongoDB database
+        run: npm run seed
+
+      - name: Smoke test live API & /api/health
+        run: |
+          node src/index.js &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID || true" EXIT
+
+          for i in $(seq 1 20); do
+            if curl -fsS "http://127.0.0.1:5000/api/health?strict=true" > health.json; then
+              break
+            fi
+            sleep 1
+          done
+
+          cat health.json
+          node -e "
+            const fs = require('node:fs');
+            const health = JSON.parse(fs.readFileSync('health.json', 'utf8'));
+            if (health.service !== 'cinematic-api' || health.status !== 'ok' || health.dependencies?.database !== 'connected') {
+              console.error('Unexpected health payload:', health);
+              process.exit(1);
+            }
+          "
+
+          curl -fsS "http://127.0.0.1:5000/api/movies/db?limit=5" > movies.json
+          node -e "
+            const fs = require('node:fs');
+            const data = JSON.parse(fs.readFileSync('movies.json', 'utf8'));
+            if (!Array.isArray(data.results) || data.results.length === 0) {
+              console.error('Expected seeded movies, got:', data);
+              process.exit(1);
+            }
+            console.log('Verified', data.results.length, 'seeded movies from /api/movies/db');
+          "

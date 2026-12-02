@@ -39,67 +39,69 @@ export default function Signup() {
   }
 
   return (
-    <div className="mx-auto flex max-w-md flex-col px-4 py-16">
-      <p className="text-xs font-semibold uppercase tracking-[0.35em] text-cine-red">Join Cinematic</p>
-      <h1 className="mt-2 font-display text-4xl tracking-wide">Create your account</h1>
-      <p className="mt-2 text-sm text-cine-muted">Rate movies, build watchlists and get matched by mood.</p>
+    <div className="mx-auto flex max-w-md flex-col px-4 py-14">
+      <div className="rounded-2xl border border-white/10 bg-cine-card/90 p-7 shadow-2xl backdrop-blur-sm sm:p-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.35em] text-cine-red">Join Cinematic</p>
+        <h1 className="mt-2 font-display text-4xl tracking-wide">Create your account</h1>
+        <p className="mt-2 text-sm text-cine-muted">Rate movies, build watchlists and get matched by mood.</p>
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-4">
-        <label className="block text-sm">
-          <span className="text-cine-muted">Name</span>
-          <input
-            value={form.name}
-            onChange={update('name')}
-            required
-            minLength={2}
-            autoComplete="name"
-            className="mt-1 w-full rounded border border-white/10 bg-cine-card px-3 py-2.5 text-cine-text outline-none focus:border-cine-red"
-          />
-        </label>
+        <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+          <label className="block text-sm">
+            <span className="text-cine-muted">Name</span>
+            <input
+              value={form.name}
+              onChange={update('name')}
+              required
+              minLength={2}
+              autoComplete="name"
+              className="mt-1.5 w-full rounded-lg border border-white/10 bg-cine-black px-3.5 py-2.5 text-cine-text outline-none transition-colors focus:border-cine-red"
+            />
+          </label>
 
-        <label className="block text-sm">
-          <span className="text-cine-muted">Email</span>
-          <input
-            type="email"
-            value={form.email}
-            onChange={update('email')}
-            required
-            autoComplete="email"
-            className="mt-1 w-full rounded border border-white/10 bg-cine-card px-3 py-2.5 text-cine-text outline-none focus:border-cine-red"
-          />
-        </label>
+          <label className="block text-sm">
+            <span className="text-cine-muted">Email</span>
+            <input
+              type="email"
+              value={form.email}
+              onChange={update('email')}
+              required
+              autoComplete="email"
+              className="mt-1.5 w-full rounded-lg border border-white/10 bg-cine-black px-3.5 py-2.5 text-cine-text outline-none transition-colors focus:border-cine-red"
+            />
+          </label>
 
-        <label className="block text-sm">
-          <span className="text-cine-muted">Password</span>
-          <input
-            type="password"
-            value={form.password}
-            onChange={update('password')}
-            required
-            minLength={8}
-            autoComplete="new-password"
-            className="mt-1 w-full rounded border border-white/10 bg-cine-card px-3 py-2.5 text-cine-text outline-none focus:border-cine-red"
-          />
-          <span className="mt-1 block text-xs text-cine-muted">At least 8 characters.</span>
-        </label>
+          <label className="block text-sm">
+            <span className="text-cine-muted">Password</span>
+            <input
+              type="password"
+              value={form.password}
+              onChange={update('password')}
+              required
+              minLength={8}
+              autoComplete="new-password"
+              className="mt-1.5 w-full rounded-lg border border-white/10 bg-cine-black px-3.5 py-2.5 text-cine-text outline-none transition-colors focus:border-cine-red"
+            />
+            <span className="mt-1 block text-xs text-cine-muted">At least 8 characters.</span>
+          </label>
 
-        {error && <p className="rounded bg-cine-red/10 px-3 py-2 text-sm text-cine-red">{error}</p>}
+          {error && <p className="rounded-lg bg-cine-red/10 px-3 py-2 text-sm text-cine-red">{error}</p>}
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded bg-cine-red px-4 py-2.5 font-semibold text-white hover:bg-cine-red-dark disabled:opacity-60"
-        >
-          {submitting ? 'Creating account...' : 'Create account'}
-        </button>
-      </form>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full rounded-full bg-cine-red px-4 py-2.5 font-semibold text-white shadow-md shadow-cine-red/25 transition-colors hover:bg-cine-red-dark disabled:opacity-60"
+          >
+            {submitting ? 'Creating account...' : 'Create account'}
+          </button>
+        </form>
 
-      <p className="mt-8 text-sm text-cine-muted">
-        Already have an account?{' '}
-        <Link to="/login" className="text-cine-red hover:underline">
-          Log in
-        </Link>
-      </p>
+        <p className="mt-6 text-center text-sm text-cine-muted">
+          Already have an account?{' '}
+          <Link to="/login" className="font-medium text-cine-red hover:underline">
+            Log in
+          </Link>
+        </p>
+      </div>
     </div>
   )
 }

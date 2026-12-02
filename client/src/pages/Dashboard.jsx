@@ -6,9 +6,9 @@ import MovieRow from '../components/MovieRow.jsx'
 
 function StatCard({ label, value, hint }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-cine-card p-4">
-      <p className="text-xs uppercase tracking-wide text-cine-muted">{label}</p>
-      <p className="mt-1 font-display text-3xl tracking-wide text-cine-text">{value}</p>
+    <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-cine-card to-cine-elevated/40 p-5 shadow-lg">
+      <p className="text-xs font-medium uppercase tracking-wider text-cine-muted">{label}</p>
+      <p className="mt-2 font-display text-4xl tracking-wide text-cine-text">{value}</p>
       {hint && <p className="mt-1 text-xs text-cine-muted">{hint}</p>}
     </div>
   )
@@ -42,9 +42,18 @@ export default function Dashboard() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-10 px-4 py-10">
-      <div>
-        <h1 className="font-display text-4xl tracking-wide">Your dashboard</h1>
-        <p className="mt-1 text-sm text-cine-muted">A quick read on your watchlist, ratings and taste.</p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-cine-red">Personal Analytics</p>
+          <h1 className="mt-1 font-display text-4xl tracking-wide">Your dashboard</h1>
+          <p className="mt-1 text-sm text-cine-muted">A quick read on your watchlist, ratings and taste.</p>
+        </div>
+        <Link
+          to="/watchlist"
+          className="rounded-full border border-white/15 bg-cine-card px-4 py-2 text-xs font-medium text-cine-text hover:border-cine-red/50"
+        >
+          Manage watchlist &rarr;
+        </Link>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -57,20 +66,26 @@ export default function Dashboard() {
       <section>
         <h2 className="mb-3 font-display text-2xl tracking-wide">Your top genres</h2>
         {topGenres.length === 0 ? (
-          <p className="text-sm text-cine-muted">Rate or save a few movies to see your genre mix.</p>
+          <div className="rounded-2xl border border-white/10 bg-cine-card p-6 text-sm text-cine-muted">
+            Rate or save a few movies to see your genre mix.{' '}
+            <Link to="/genres" className="text-cine-red hover:underline">
+              Browse genres
+            </Link>
+          </div>
         ) : (
-          <div className="space-y-3 rounded-xl border border-white/10 bg-cine-card p-4">
+          <div className="space-y-3 rounded-2xl border border-white/10 bg-cine-card p-5">
             {topGenres.map((genre) => (
               <div key={genre.genre} className="flex items-center gap-3">
-                <span className="w-28 shrink-0 text-sm text-cine-muted">{genre.genre}</span>
-                <div className="h-2 flex-1 overflow-hidden rounded-full bg-cine-elevated">
+                <span className="w-32 shrink-0 text-sm font-medium text-cine-text">{genre.genre}</span>
+                <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-cine-elevated">
                   <div
-                    className="h-full rounded-full bg-cine-red"
+                    className="h-full rounded-full bg-gradient-to-r from-cine-red-dark to-cine-red transition-all"
                     style={{ width: `${Math.round((genre.count / maxGenreCount) * 100)}%` }}
                   />
                 </div>
-                <span className="w-16 text-right text-xs text-cine-muted">
-                  {genre.count} title(s)
+                <span className="w-28 text-right text-xs text-cine-muted">
+                  {genre.count} title{genre.count === 1 ? '' : 's'}
+                  {genre.avgRating ? ` · ★ ${genre.avgRating}` : ''}
                 </span>
               </div>
             ))}
@@ -78,9 +93,7 @@ export default function Dashboard() {
         )}
       </section>
 
-      {topRatedMovies.length > 0 && (
-        <MovieRow title="Your highest rated" movies={topRatedMovies} />
-      )}
+      {topRatedMovies.length > 0 && <MovieRow title="Your highest rated" movies={topRatedMovies} />}
 
       <section>
         <div className="mb-3 flex items-center justify-between">
@@ -95,17 +108,17 @@ export default function Dashboard() {
         ) : (
           <div className="space-y-3">
             {recentReviews.map((review) => (
-              <div key={review._id} className="rounded-xl border border-white/10 bg-cine-card p-4">
+              <div key={review._id} className="rounded-2xl border border-white/10 bg-cine-card p-4">
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-sm font-medium">
                     {review.movie ? movieTitle(review.movie) : 'Movie'}
-                    <span className="ml-2 rounded bg-cine-red/15 px-1.5 py-0.5 text-xs text-cine-red">
-                      {review.rating}/10
+                    <span className="ml-2 rounded-full bg-cine-red/15 px-2 py-0.5 text-xs font-semibold text-cine-red">
+                      ★ {review.rating}/10
                     </span>
                   </p>
                   {review.movie && (
                     <Link to={`/movie/${review.movie._id}`} className="text-xs text-cine-muted hover:text-cine-red">
-                      View movie
+                      View movie &rarr;
                     </Link>
                   )}
                 </div>

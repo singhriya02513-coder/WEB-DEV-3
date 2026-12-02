@@ -32,64 +32,66 @@ export default function Login() {
   }
 
   return (
-    <div className="mx-auto flex max-w-md flex-col px-4 py-16">
-      <p className="text-xs font-semibold uppercase tracking-[0.35em] text-cine-red">Welcome back</p>
-      <h1 className="mt-2 font-display text-4xl tracking-wide">Log in to Cinematic</h1>
-      <p className="mt-2 text-sm text-cine-muted">Your watchlist, reviews and recommendations are waiting.</p>
+    <div className="mx-auto flex max-w-md flex-col px-4 py-14">
+      <div className="rounded-2xl border border-white/10 bg-cine-card/90 p-7 shadow-2xl backdrop-blur-sm sm:p-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.35em] text-cine-red">Welcome back</p>
+        <h1 className="mt-2 font-display text-4xl tracking-wide">Log in to Cinematic</h1>
+        <p className="mt-2 text-sm text-cine-muted">Your watchlist, reviews and recommendations are waiting.</p>
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-4">
-        <label className="block text-sm">
-          <span className="text-cine-muted">Email</span>
-          <input
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-            autoComplete="email"
-            className="mt-1 w-full rounded border border-white/10 bg-cine-card px-3 py-2.5 text-cine-text outline-none focus:border-cine-red"
-          />
-        </label>
+        <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+          <label className="block text-sm">
+            <span className="text-cine-muted">Email</span>
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+              autoComplete="email"
+              className="mt-1.5 w-full rounded-lg border border-white/10 bg-cine-black px-3.5 py-2.5 text-cine-text outline-none transition-colors focus:border-cine-red"
+            />
+          </label>
 
-        <label className="block text-sm">
-          <span className="text-cine-muted">Password</span>
-          <input
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-            autoComplete="current-password"
-            className="mt-1 w-full rounded border border-white/10 bg-cine-card px-3 py-2.5 text-cine-text outline-none focus:border-cine-red"
-          />
-        </label>
+          <label className="block text-sm">
+            <span className="text-cine-muted">Password</span>
+            <input
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+              autoComplete="current-password"
+              className="mt-1.5 w-full rounded-lg border border-white/10 bg-cine-black px-3.5 py-2.5 text-cine-text outline-none transition-colors focus:border-cine-red"
+            />
+          </label>
 
-        {error && <p className="rounded bg-cine-red/10 px-3 py-2 text-sm text-cine-red">{error}</p>}
+          {error && <p className="rounded-lg bg-cine-red/10 px-3 py-2 text-sm text-cine-red">{error}</p>}
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full rounded-full bg-cine-red px-4 py-2.5 font-semibold text-white shadow-md shadow-cine-red/25 transition-colors hover:bg-cine-red-dark disabled:opacity-60"
+          >
+            {submitting ? 'Logging in...' : 'Log in'}
+          </button>
+        </form>
 
         <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded bg-cine-red px-4 py-2.5 font-semibold text-white hover:bg-cine-red-dark disabled:opacity-60"
+          type="button"
+          onClick={() => {
+            setEmail('demo@cinematic.dev')
+            setPassword('Demo12345')
+          }}
+          className="mt-4 w-full rounded-lg border border-white/10 bg-cine-elevated/60 px-3 py-2 text-center text-xs text-cine-muted transition-colors hover:border-white/25 hover:text-cine-text"
         >
-          {submitting ? 'Logging in...' : 'Log in'}
+          Fill demo account (demo@cinematic.dev / Demo12345)
         </button>
-      </form>
 
-      <button
-        type="button"
-        onClick={() => {
-          setEmail('demo@cinematic.dev')
-          setPassword('Demo12345')
-        }}
-        className="mt-3 text-left text-xs text-cine-muted underline-offset-4 hover:text-cine-text hover:underline"
-      >
-        Use the demo account (demo@cinematic.dev / Demo12345)
-      </button>
-
-      <p className="mt-8 text-sm text-cine-muted">
-        New here?{' '}
-        <Link to="/signup" className="text-cine-red hover:underline">
-          Create an account
-        </Link>
-      </p>
+        <p className="mt-6 text-center text-sm text-cine-muted">
+          New here?{' '}
+          <Link to="/signup" className="font-medium text-cine-red hover:underline">
+            Create an account
+          </Link>
+        </p>
+      </div>
     </div>
   )
 }

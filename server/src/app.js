@@ -1,6 +1,7 @@
 import express from 'express'
 import cors from 'cors'
 import morgan from 'morgan'
+import mongoose from 'mongoose'
 import { env } from './config/env.js'
 import authRoutes from './routes/auth.routes.js'
 import genresRoutes from './routes/genres.routes.js'
@@ -15,6 +16,13 @@ import { errorHandler, notFoundHandler } from './middleware/error.js'
 
 const app = express()
 
+const DB_STATES = {
+  0: 'disconnected',
+  1: 'connected',
+  2: 'connecting',
+  3: 'disconnecting',
+}
+
 app.use(cors({ origin: env.clientOrigin, credentials: true }))
 app.use(express.json({ limit: '1mb' }))
 app.use(morgan('dev'))
@@ -23,7 +31,8 @@ app.get('/', (req, res) => {
   res.json({
     name: 'Cinematic API',
     status: 'ok',
-    docs: '/api/health',
+    api: '/api',
+    health: '/api/health',
   })
 })
 
@@ -32,7 +41,21 @@ app.get('/api', (req, res) => {
 })
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', uptime: Math.round(process.uptime()) })
+  const dbState = DB_STATES[mongoose.connection.readyState] || 'unknown'
+  const dbConnected = mongoose.connection.readyState === 1
+  const tmdbConfigured = Boolean(env.tmdbAccessToken || env.tmdbApiKey)
+  const strict = req.query.strict === 'true'
+
+  res.status(strict && !dbConnected ? 503 : 200).json({
+    service: 'cinematic-api',
+    status: dbConnected ? 'ok' : 'degraded',
+    uptime: Math.round(process.uptime()),
+    timestamp: new Date().toISOString(),
+    dependencies: {
+      database: dbState,
+      tmdb: tmdbConfigured ? 'configured' : 'seed-fallback',
+    },
+  })
 })
 
 app.use('/api/auth', authRoutes)

@@ -206,7 +206,21 @@ Built with an aggregation pipeline (`$lookup`, `$unwind`, `$group`, `$avg`) as t
 ## Health
 
 ### GET /health
-`200` -> `{ "status": "ok", "uptime": 12 }`
+Pass `?strict=true` to return `503` if MongoDB is disconnected (useful for CI/deployment readiness probes).
+
+`200` ->
+```json
+{
+  "service": "cinematic-api",
+  "status": "ok",
+  "uptime": 12,
+  "timestamp": "2026-12-02T04:50:00.000Z",
+  "dependencies": {
+    "database": "connected",
+    "tmdb": "seed-fallback"
+  }
+}
+```
 
 ## Demo accounts (from `npm run seed`)
 
